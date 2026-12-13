@@ -75,11 +75,14 @@ test("J2 secular rates, sun-synchronous and repeat ground tracks", () => {
   close(iss.revsPerNodalDay, 15.3148, 1e-4);
   const sso = K.j2Rates(RADIUS.earth + 700e3, 0, 98 * d2r);
   close(sso.raanDot * r2d * DAY, 0.9632, 2e-3);
-  assert.ok(Math.abs(K.j2Rates(26554e3, 0.74, K.CRITICAL_INCLINATION).argpDot) < 1e-18);
+  const critical = K.j2Rates(26554e3, 0.74, K.CRITICAL_INCLINATION);
+  assert.ok(Math.abs(critical.argpDotJ2) < 1e-18);
+  assert.notEqual(critical.argpDotJ4, 0);
+  close(critical.argpDot, critical.argpDotJ4, 1e-9, "J4 drift at the first-order critical inclination");
   // Molniya apsidal rotation away from the critical inclination, and an equatorial orbit's prograde perigee drift.
   const mol = K.j2Rates(26554e3, 0.74, 70 * d2r);
   const pMol = 26554e3 * (1 - 0.74 ** 2), nMol = Math.sqrt(MU.earth / 26554e3 ** 3);
-  close(mol.argpDot, 1.5 * nMol * K.J2_BODIES.earth.j2 * (K.J2_BODIES.earth.radius / pMol) ** 2 * (2 - 2.5 * Math.sin(70 * d2r) ** 2), 1e-12, "molniya argp");
+  close(mol.argpDotJ2, 1.5 * nMol * K.J2_BODIES.earth.j2 * (K.J2_BODIES.earth.radius / pMol) ** 2 * (2 - 2.5 * Math.sin(70 * d2r) ** 2), 1e-12, "molniya argp");
   assert.ok(mol.argpDot < 0, "apsides regress above the critical inclination");
   assert.ok(K.j2Rates(7000e3, 0, 0).argpDot > 0 && K.j2Rates(7000e3, 0, Math.PI / 2).argpDot < 0);
   assert.ok(Math.abs(K.j2Rates(7000e3, 0, Math.PI / 2).raanDot) < 1e-18);
@@ -91,8 +94,8 @@ test("J2 secular rates, sun-synchronous and repeat ground tracks", () => {
   // Verify J3/J4 zonal harmonic rates
   assert.ok(typeof iss.raanDotJ4 === "number" && typeof iss.argpDotJ4 === "number");
   assert.ok(typeof iss.eJ3Amplitude === "number");
-  // Round trip: the RAAN rate at the SSO inclination equals the target.
-  close(K.j2Rates(RADIUS.earth + 800e3, 0, K.sunSyncInclination(RADIUS.earth + 800e3)).raanDot, K.SUN_SYNC_RATE, 1e-9);
+  // The closed-form SSO inclination inverts the J2 component of the node rate.
+  close(K.j2Rates(RADIUS.earth + 800e3, 0, K.sunSyncInclination(RADIUS.earth + 800e3)).raanDotJ2, K.SUN_SYNC_RATE, 1e-9);
   // GEO node rate and the Mars scaling check.
   close(K.j2Rates(42164e3, 0, 0.1 * d2r).raanDot * r2d * DAY, -0.013414, 2e-4);
   close(K.sunSyncInclination(3396.0e3 + 400e3, 0, "mars", (2 * Math.PI) / (686.98 * DAY)) * r2d, 92.92, 2e-3);
