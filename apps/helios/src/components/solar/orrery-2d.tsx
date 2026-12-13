@@ -67,6 +67,7 @@ export function Orrery2D() {
       look: { x: 0, y: 0, z: 0 },
       lookTo: { x: 0, y: 0, z: 0 },
     };
+    let previousFocus: Body["id"] | null = null;
     const drag = { on: false, x: 0, y: 0, moved: false };
     let raf = 0;
     let last = performance.now();
@@ -409,7 +410,10 @@ export function Orrery2D() {
       cam.lookTo.x = _pos.x;
       cam.lookTo.y = _pos.y;
       cam.lookTo.z = _pos.z;
-      cam.targetDist = focus.id === "sun" ? 118 : Math.max(18, focus.focusDistance * 3.4);
+      if (focus.id !== previousFocus) {
+        cam.targetDist = focus.id === "sun" ? 118 : Math.max(18, focus.focusDistance * 3.4);
+        previousFocus = focus.id;
+      }
       const k = 1 - Math.pow(0.001, dt);
       cam.look.x = lerp(cam.look.x, cam.lookTo.x, k);
       cam.look.y = lerp(cam.look.y, cam.lookTo.y, k);
