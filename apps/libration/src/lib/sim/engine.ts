@@ -719,6 +719,10 @@ export function createEngine(
   }
 
   function onKeyDown(e: KeyboardEvent) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const target = e.target;
+    if (target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest("input, textarea, select, button, a[href]"))) return;
     keys.add(e.code);
     if (e.code === "Space") {
       e.preventDefault();

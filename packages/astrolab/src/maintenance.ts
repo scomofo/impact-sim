@@ -246,14 +246,14 @@ export function j2Rates(a: number, e: number, i: number, body: J2Body = "earth")
   };
 }
 
-/** Sun-synchronous inclination (rad) for semi-major axis a and eccentricity e; NaN when none exists. */
+/** First-order J2 sun-synchronous inclination (rad) for semi-major axis a and eccentricity e; NaN when none exists. */
 export function sunSyncInclination(a: number, e = 0, body: J2Body = "earth", targetRate = SUN_SYNC_RATE): number {
   const { j2, radius, mu } = J2_BODIES[body];
   const c = -((2 / 3) * targetRate * (1 - e * e) ** 2 * Math.pow(a, 3.5)) / (j2 * radius * radius * Math.sqrt(mu));
   return Math.abs(c) > 1 ? NaN : Math.acos(c);
 }
 
-/** Semi-major axis (m) that is sun-synchronous at inclination i (rad); NaN unless cos i < 0. */
+/** First-order J2 semi-major axis (m) that is sun-synchronous at inclination i (rad); NaN unless cos i < 0. */
 export function sunSyncSemiMajorAxis(i: number, e = 0, body: J2Body = "earth", targetRate = SUN_SYNC_RATE): number {
   const { j2, radius, mu } = J2_BODIES[body];
   const num = -3 * j2 * radius * radius * Math.sqrt(mu) * Math.cos(i);
@@ -261,6 +261,7 @@ export function sunSyncSemiMajorAxis(i: number, e = 0, body: J2Body = "earth", t
   return num / den <= 0 ? NaN : Math.pow(num / den, 2 / 7);
 }
 
+/** Prograde inclination (rad) where the J2 contribution to apsidal precession vanishes. */
 export const CRITICAL_INCLINATION = Math.atan(2);
 
 // ---- geostationary --------------------------------------------------------------
